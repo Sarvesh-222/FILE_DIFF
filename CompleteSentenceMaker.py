@@ -11,10 +11,10 @@ def JoinLines(lines:list[str]) ->list:
             nextlineIndex = i+1
             buffer = lines[i]
             while nextlineIndex < len(lines) and not lines[nextlineIndex].endswith("."):
-                buffer += " " + lines[nextlineIndex]
+                buffer += " " + lines[nextlineIndex] + " "
                 nextlineIndex+=1
             
-            buffer+= lines[nextlineIndex]
+            buffer+=lines[nextlineIndex]
             joinedLines.append(buffer)
             i = nextlineIndex + 1
             buffer = ""

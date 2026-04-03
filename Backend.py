@@ -89,13 +89,16 @@ def DetectChanges(result: list) -> list:
     return finalResult
 
 
+# def Word_LCS(changeList: list) -> list:
+#         lineRes = TraceBack(LCS(changeList[1].split()),changeList[2].split()),changeList[1].split(),changeList[2].split())
+#         return lineRes
+
 def Word_LCS(changeList: list) -> list:
-    # for item in finalResult:
-    # if(item[0]=="CHANGE"):
-        lineRes = TraceBack(LCS(changeList[1].split(" "),changeList[2].split(" ")),changeList[1].split(" "),changeList[2].split(" "))
-        # for action, line in lineRes:
-        #     print(f"{action}: {line}")
-        return lineRes
+    oldWords = changeList[1].split()   # split once
+    newWords = changeList[2].split()   # split once
+    
+    lineRes = TraceBack(LCS(oldWords, newWords), oldWords, newWords)
+    return lineRes
 
 
 def SimilarityScore(line1:list, line2:list) -> float:
@@ -144,36 +147,6 @@ def PrettifySolution(finalResult:list) -> None:
                 
 
 def CheckFiles(ogLines:list, newLines:list) -> None:
-    #Input
-    # ogText ="the cat sat on the mat\nthis line gets deleted\nsame line stays"
-    # newText = "the dog sat on the mat\nthis line is new\nsame line stays\nhello world"
-    ogText ="""The quick brown fox jumps over the lazy dog.
-The weather today is quite pleasant and sunny.
-Python is a versatile programming language.
-The stock market showed significant gains today.
-Scientists discovered a new species of bird.
-This line will be completely removed.
-Another line that will also be deleted.
-The restaurant serves delicious Italian food.
-Students must submit assignments before deadline.
-Regular exercise is essential for good health."""
-
-    newText = """The quick brown fox jumps over the lazy dog.
-The weather today is extremely hot and humid.
-Python is a versatile programming language.
-The stock market showed significant losses today.
-Scientists discovered a new species of frog.
-The restaurant serves delicious Chinese food.
-Students must submit assignments before extended deadline.
-A brand new shopping mall opened in the city.
-This is a completely new line added here.
-Regular exercise is essential for good health."""
-
-
-
-    # print("ogLine:", ogLines)
-    # print("\n")
-    # print("newLine:", newLines)
 
     dpMatrix = LCS(ogLines,newLines)
     result = TraceBack(dpMatrix,ogLines,newLines)
