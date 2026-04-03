@@ -14,6 +14,7 @@ def Extract_text_from_docx(docx_path) -> list:
         if text != '':
             lines.append(text)
             
+    joinedLines = csm.JoinLines(lines)
     return joinedLines
     
 OGLines = Extract_text_from_docx(r"C:\Users\RBI\Desktop\Original.docx")
