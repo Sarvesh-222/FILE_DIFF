@@ -155,7 +155,8 @@ def CheckFiles(ogLines:list, newLines:list) -> None:
     finalRes = DetectChanges(result)
     print(f"==========================================\n\nFINAL SOLUTION:")
 
-    PrettifySolution(finalRes)            
+    # PrettifySolution(finalRes) 
+    return finalRes           
 
 
 
