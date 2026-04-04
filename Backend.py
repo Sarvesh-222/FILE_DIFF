@@ -1,6 +1,3 @@
-
-
-
 '''
 For legal/contract documents  → 0.60  (be conservative)
 For general text/articles     → 0.50  (balanced)
@@ -153,7 +150,7 @@ def CheckFiles(ogLines:list, newLines:list) -> None:
 
 
     finalRes = DetectChanges(result)
-    print(f"==========================================\n\nFINAL SOLUTION:")
+    # print(f"==========================================\n\nFINAL SOLUTION:")
 
     # PrettifySolution(finalRes) 
     return finalRes           

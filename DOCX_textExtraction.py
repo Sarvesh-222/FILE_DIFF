@@ -17,7 +17,7 @@ def Extract_text_from_docx(docx_path) -> list:
     joinedLines = csm.JoinLines(lines)
     return joinedLines
     
-OGLines = Extract_text_from_docx(r"C:\Users\RBI\Desktop\Original.docx")
-NewLines = Extract_text_from_docx(r"C:\Users\RBI\Desktop\Modified.docx")
+# OGLines = Extract_text_from_docx(r"C:\Users\RBI\Desktop\Original.docx")
+# NewLines = Extract_text_from_docx(r"C:\Users\RBI\Desktop\Modified.docx")
 
-bk.CheckFiles(OGLines,NewLines)
+# bk.CheckFiles(OGLines,NewLines)

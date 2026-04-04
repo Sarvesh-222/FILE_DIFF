@@ -2,16 +2,22 @@ import customtkinter as ctk
 from tkinter import filedialog
 import os
 
+import Backend as bk
+import PDF_textExtraction as pdf
+import DOCX_textExtraction as docx
+
 ctk.set_appearance_mode("Light")
 ctk.set_default_color_theme("blue")
 
 class DocDiffApp(ctk.CTk):
     def __init__(self):
         super().__init__()
-        self.title("Document Diff")
+        self.title("Data Diff")
         self.geometry("860x680")
         self.minsize(700, 560)
         self.configure(fg_color="#f5f5f0")
+        self.iconbitmap(r"C:\PythonPrograms\Projects\FileComparisonApp\FILE_DIFF\icon.ico")
+
         self.initial_file = None
         self.changed_file = None
         self._build_ui()
@@ -21,7 +27,7 @@ class DocDiffApp(ctk.CTk):
         self.grid_rowconfigure(4, weight=1)
 
         # ── Header ────────────────────────────────────────────────────────────
-        ctk.CTkLabel(self, text="Document Diff",
+        ctk.CTkLabel(self, text="Data Diff",
                      font=ctk.CTkFont(size=22, weight="bold"),
                      text_color="#111", fg_color="transparent").grid(
             row=0, column=0, sticky="w", padx=36, pady=(32, 2))
@@ -159,10 +165,7 @@ class DocDiffApp(ctk.CTk):
         # final = DetectChanges(res)
         # Pass2(final)
         # ──────────────────────────────────────────────────────────────────
-        import Backend as bk
-        import PDF_textExtraction as pdf
-        # import CompleteSentenceMaker as csm
-        import DOCX_textExtraction as docx
+        
 
         def read_file(path):
             if path.endswith(".pdf"):
@@ -173,26 +176,26 @@ class DocDiffApp(ctk.CTk):
         newLines = read_file(self.changed_file)
         final = bk.CheckFiles(ogLines, newLines)
         # mock result
-        final = [
-            ["KEEP",   "The quick brown fox jumps over the lazy dog.", ""],
-            ["CHANGE", "The weather today is quite pleasant and sunny.",
-                       "The weather today is extremely hot and humid.",
-                       [["KEEP","The",""],["KEEP","weather",""],["KEEP","today",""],
-                        ["KEEP","is",""],["DELETE","quite",""],["DELETE","pleasant",""],
-                        ["DELETE","and",""],["DELETE","sunny.",""],
-                        ["INSERT","extremely",""],["INSERT","hot",""],
-                        ["INSERT","and",""],["INSERT","humid.",""]]],
-            ["KEEP",   "Python is a versatile programming language.", ""],
-            ["CHANGE", "The stock market showed significant gains today.",
-                       "The stock market showed significant losses today.",
-                       [["KEEP","The",""],["KEEP","stock",""],["KEEP","market",""],
-                        ["KEEP","showed",""],["KEEP","significant",""],
-                        ["DELETE","gains",""],["INSERT","losses",""],["KEEP","today.",""]]],
-            ["DELETE", "Cybersecurity threats posed a significant challenge worldwide.", ""],
-            ["KEEP",   "Consumer spending showed a moderate decline of eight percent.", ""],
-            ["INSERT", "A brand new shopping mall has opened in the city center.", ""],
-            ["KEEP",   "Regular exercise and a balanced diet are essential for good health.", ""],
-        ]
+        # final = [
+        #     ["KEEP",   "The quick brown fox jumps over the lazy dog.", ""],
+        #     ["CHANGE", "The weather today is quite pleasant and sunny.",
+        #                "The weather today is extremely hot and humid.",
+        #                [["KEEP","The",""],["KEEP","weather",""],["KEEP","today",""],
+        #                 ["KEEP","is",""],["DELETE","quite",""],["DELETE","pleasant",""],
+        #                 ["DELETE","and",""],["DELETE","sunny.",""],
+        #                 ["INSERT","extremely",""],["INSERT","hot",""],
+        #                 ["INSERT","and",""],["INSERT","humid.",""]]],
+        #     ["KEEP",   "Python is a versatile programming language.", ""],
+        #     ["CHANGE", "The stock market showed significant gains today.",
+        #                "The stock market showed significant losses today.",
+        #                [["KEEP","The",""],["KEEP","stock",""],["KEEP","market",""],
+        #                 ["KEEP","showed",""],["KEEP","significant",""],
+        #                 ["DELETE","gains",""],["INSERT","losses",""],["KEEP","today.",""]]],
+        #     ["DELETE", "Cybersecurity threats posed a significant challenge worldwide.", ""],
+        #     ["KEEP",   "Consumer spending showed a moderate decline of eight percent.", ""],
+        #     ["INSERT", "A brand new shopping mall has opened in the city center.", ""],
+        #     ["KEEP",   "Regular exercise and a balanced diet are essential for good health.", ""],
+        # ]
 
         self._render_results(final)
         self.compare_btn.configure(state="normal", text="Compare")
@@ -215,11 +218,11 @@ class DocDiffApp(ctk.CTk):
         for item in final:
             op = item[0]
 
-            if op == "KEEP":
-                self._keep_line(row, item[1])
-                row += 1
+            # if op == "KEEP":
+            #     self._keep_line(row, item[1])
+            #     row += 1
 
-            elif op == "DELETE":
+            if op == "DELETE":
                 self._labeled_line(row, "REMOVED", item[1], "#991b1b", "#fff5f5")
                 row += 1
 
@@ -228,8 +231,23 @@ class DocDiffApp(ctk.CTk):
                 row += 1
 
             elif op == "CHANGE":
-                word_diff = item[3] if len(item) > 3 else None
-                old_str, new_str = self._word_strings(word_diff, item[1], item[2])
+                lineResult = bk.Word_LCS(item)
+                old_str:str = ''
+                new_str:str = ''
+                for operation in lineResult:
+                    match(operation[0]):
+                        case "KEEP":
+                            old_str += " " + operation[1]
+                            new_str += " " + operation[1]
+                            
+                        case "DELETE":
+                            old_str += " **[" + operation[1] +"]**"
+                            
+                        case "INSERT":
+                            new_str += " **[" + operation[1] +"]**"
+                # print(f"OG: {old_str}\nNEW: {new_str}")
+                # word_diff = item[3] if len(item) > 3 else None
+                # old_str, new_str = self._word_strings(word_diff, item[1], item[2])
                 self._change_block(row, old_str, new_str)
                 row += 1
 

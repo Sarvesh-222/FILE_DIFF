@@ -22,13 +22,13 @@ def Extract_text_from_pdf(pdf_path) -> list:
 
 
             
-OGlines = Extract_text_from_pdf(r"C:\Users\RBI\Downloads\original.pdf")
-NEWlines = Extract_text_from_pdf(r"C:\Users\RBI\Downloads\modified.pdf")
+# OGlines = Extract_text_from_pdf(r"C:\Users\RBI\Downloads\original.pdf")
+# NEWlines = Extract_text_from_pdf(r"C:\Users\RBI\Downloads\modified.pdf")
 
-print("\nOriginal Lines:")
-print(OGlines)
+# print("\nOriginal Lines:")
+# print(OGlines)
 
-print("\nModified Lines:")
-print(NEWlines) 
+# print("\nModified Lines:")
+# print(NEWlines) 
 
-bk.CheckFiles(OGlines, NEWlines)       
+# bk.CheckFiles(OGlines, NEWlines)       

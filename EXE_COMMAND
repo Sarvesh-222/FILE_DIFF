@@ -1,0 +1,1 @@
+python -m PyInstaller --onefile --noconsole --name DataDiff --icon=icon.ico --add-data "icon.ico;." GUI.py
