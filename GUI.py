@@ -1,5 +1,8 @@
 import customtkinter as ctk
 from tkinter import filedialog
+import tkinter as tk
+import tkinter.font as tkfont
+import re
 import os
 
 import Backend as bk
@@ -28,12 +31,12 @@ class DocDiffApp(ctk.CTk):
 
         # ── Header ────────────────────────────────────────────────────────────
         ctk.CTkLabel(self, text="Data Diff",
-                     font=ctk.CTkFont(size=22, weight="bold"),
+                     font=ctk.CTkFont(size=24, weight="bold"),
                      text_color="#111", fg_color="transparent").grid(
             row=0, column=0, sticky="w", padx=36, pady=(32, 2))
 
         ctk.CTkLabel(self, text="Upload two files to compare what changed",
-                     font=ctk.CTkFont(size=13),
+                     font=ctk.CTkFont(size=15),
                      text_color="#999", fg_color="transparent").grid(
             row=1, column=0, sticky="w", padx=36, pady=(0, 24))
 
@@ -47,7 +50,7 @@ class DocDiffApp(ctk.CTk):
         # ── Compare Button ────────────────────────────────────────────────────
         self.compare_btn = ctk.CTkButton(
             self, text="Compare",
-            font=ctk.CTkFont(size=13, weight="bold"),
+            font=ctk.CTkFont(size=15, weight="bold"),
             height=40, corner_radius=8,
             fg_color="#111", hover_color="#333",
             text_color="white", state="disabled",
@@ -68,7 +71,7 @@ class DocDiffApp(ctk.CTk):
 
         self.output_title = ctk.CTkLabel(
             toolbar, text="No comparison run yet",
-            font=ctk.CTkFont(size=12, weight="bold"),
+            font=ctk.CTkFont(size=14, weight="bold"),
             text_color="#555", anchor="w")
         self.output_title.grid(row=0, column=0, sticky="w")
 
@@ -98,17 +101,17 @@ class DocDiffApp(ctk.CTk):
         frame.grid_columnconfigure(0, weight=1)
 
         ctk.CTkLabel(frame, text=label,
-                     font=ctk.CTkFont(size=11, weight="bold"),
+                     font=ctk.CTkFont(size=13, weight="bold"),
                      text_color="#999", fg_color="transparent").grid(
             row=0, column=0, sticky="w", padx=14, pady=(12, 4))
 
         name_lbl = ctk.CTkLabel(frame, text="No file selected",
-                                font=ctk.CTkFont(size=12),
+                                font=ctk.CTkFont(size=14),
                                 text_color="#bbb", fg_color="transparent", anchor="w")
         name_lbl.grid(row=1, column=0, sticky="ew", padx=14, pady=(0, 12))
 
         ctk.CTkButton(frame, text="Browse",
-                      font=ctk.CTkFont(size=12), height=32, corner_radius=6,
+                      font=ctk.CTkFont(size=14), height=32, corner_radius=6,
                       fg_color="transparent", border_width=1, border_color="#ddd",
                       text_color="#444", hover_color="#f5f5f0",
                       command=lambda: self._pick_file(key, name_lbl)).grid(
@@ -116,7 +119,7 @@ class DocDiffApp(ctk.CTk):
 
     def _badge(self, parent, text, bg, fg, col):
         lbl = ctk.CTkLabel(parent, text=text,
-                           font=ctk.CTkFont(size=11, weight="bold"),
+                           font=ctk.CTkFont(size=13, weight="bold"),
                            fg_color=bg, text_color=fg, corner_radius=6)
         lbl.grid(row=0, column=col, padx=(4, 0), ipadx=8, ipady=3)
         return lbl
@@ -142,7 +145,7 @@ class DocDiffApp(ctk.CTk):
             w.destroy()
         ctk.CTkLabel(self.output_scroll,
                      text="Upload both files and click Compare",
-                     font=ctk.CTkFont(size=13),
+                     font=ctk.CTkFont(size=15),
                      text_color="#ccc", fg_color="transparent").grid(
             row=0, column=0, pady=60)
 
@@ -151,22 +154,6 @@ class DocDiffApp(ctk.CTk):
         self.after(120, self._do_diff)
 
     def _do_diff(self):
-        # ── plug your backend here ─────────────────────────────────────────
-        # import sys
-        # sys.path.append("path/to/your/project")
-        # from Backend import ReadPdf, ReadDocx, LCS, TraceBack, DetectChanges, Pass2
-        #
-        # 
-        #
-        # og    = read_file(self.initial_file)
-        # new   = read_file(self.changed_file)
-        # dp    = LCS(og, new)
-        # res   = TraceBack(dp, og, new)
-        # final = DetectChanges(res)
-        # Pass2(final)
-        # ──────────────────────────────────────────────────────────────────
-        
-
         def read_file(path):
             if path.endswith(".pdf"):
                 return pdf.Extract_text_from_pdf(path)
@@ -175,27 +162,6 @@ class DocDiffApp(ctk.CTk):
         ogLines = read_file(self.initial_file)
         newLines = read_file(self.changed_file)
         final = bk.CheckFiles(ogLines, newLines)
-        # mock result
-        # final = [
-        #     ["KEEP",   "The quick brown fox jumps over the lazy dog.", ""],
-        #     ["CHANGE", "The weather today is quite pleasant and sunny.",
-        #                "The weather today is extremely hot and humid.",
-        #                [["KEEP","The",""],["KEEP","weather",""],["KEEP","today",""],
-        #                 ["KEEP","is",""],["DELETE","quite",""],["DELETE","pleasant",""],
-        #                 ["DELETE","and",""],["DELETE","sunny.",""],
-        #                 ["INSERT","extremely",""],["INSERT","hot",""],
-        #                 ["INSERT","and",""],["INSERT","humid.",""]]],
-        #     ["KEEP",   "Python is a versatile programming language.", ""],
-        #     ["CHANGE", "The stock market showed significant gains today.",
-        #                "The stock market showed significant losses today.",
-        #                [["KEEP","The",""],["KEEP","stock",""],["KEEP","market",""],
-        #                 ["KEEP","showed",""],["KEEP","significant",""],
-        #                 ["DELETE","gains",""],["INSERT","losses",""],["KEEP","today.",""]]],
-        #     ["DELETE", "Cybersecurity threats posed a significant challenge worldwide.", ""],
-        #     ["KEEP",   "Consumer spending showed a moderate decline of eight percent.", ""],
-        #     ["INSERT", "A brand new shopping mall has opened in the city center.", ""],
-        #     ["KEEP",   "Regular exercise and a balanced diet are essential for good health.", ""],
-        # ]
 
         self._render_results(final)
         self.compare_btn.configure(state="normal", text="Compare")
@@ -232,22 +198,19 @@ class DocDiffApp(ctk.CTk):
 
             elif op == "CHANGE":
                 lineResult = bk.Word_LCS(item)
-                old_str:str = ''
-                new_str:str = ''
+                old_str: str = ''
+                new_str: str = ''
                 for operation in lineResult:
                     match(operation[0]):
                         case "KEEP":
                             old_str += " " + operation[1]
                             new_str += " " + operation[1]
-                            
                         case "DELETE":
-                            old_str += " **[" + operation[1] +"]**"
-                            
+                            # @@BOLD@@ marker — rendered as actual bold in _change_block
+                            old_str += " @@BOLD@@" + operation[1] + "@@/BOLD@@"
                         case "INSERT":
-                            new_str += " **[" + operation[1] +"]**"
-                # print(f"OG: {old_str}\nNEW: {new_str}")
-                # word_diff = item[3] if len(item) > 3 else None
-                # old_str, new_str = self._word_strings(word_diff, item[1], item[2])
+                            # @@BOLD@@ marker — rendered as actual bold in _change_block
+                            new_str += " @@BOLD@@" + operation[1] + "@@/BOLD@@"
                 self._change_block(row, old_str, new_str)
                 row += 1
 
@@ -256,33 +219,32 @@ class DocDiffApp(ctk.CTk):
         frame.grid(row=row, column=0, sticky="ew", padx=16, pady=(6, 0))
         frame.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(frame, text=text,
-                     font=ctk.CTkFont(size=12),
+                     font=ctk.CTkFont(size=14),
                      text_color="#777", anchor="w",
                      wraplength=760, justify="left",
                      fg_color="transparent").grid(row=0, column=0, sticky="ew")
 
     def _labeled_line(self, row, label, text, fg, bg):
+        """ADDED / REMOVED single-line block."""
         outer = ctk.CTkFrame(self.output_scroll, fg_color=bg, corner_radius=8)
         outer.grid(row=row, column=0, sticky="ew", padx=16, pady=(8, 0))
-        outer.grid_columnconfigure(1, weight=1)
+        outer.grid_columnconfigure(2, weight=1)
 
         ctk.CTkLabel(outer, text=label,
-                     font=ctk.CTkFont(size=10, weight="bold"),
+                     font=ctk.CTkFont(size=12, weight="bold"),
                      text_color=fg, fg_color="transparent",
                      width=60, anchor="center").grid(
-            row=0, column=0, padx=(10, 6), pady=10)
+            row=0, column=0, padx=(10, 6), pady=0, sticky="n", ipady=6)
 
         ctk.CTkFrame(outer, width=1, fg_color=fg).grid(
             row=0, column=1, sticky="ns", pady=8)
 
-        ctk.CTkLabel(outer, text=text,
-                     font=ctk.CTkFont(size=12),
-                     text_color=fg, anchor="w",
-                     wraplength=680, justify="left",
-                     fg_color="transparent").grid(
-            row=0, column=2, sticky="ew", padx=12, pady=10)
+        # Use tk.Text so height auto-fits to content (identical to _change_block)
+        txt = self._rich_label(outer, text, fg, bg, bold_tokens=False)
+        txt.grid(row=0, column=2, sticky="ew", padx=(10, 12), pady=6)
 
     def _change_block(self, row, old_str, new_str):
+        """BEFORE / AFTER block with bold diff words."""
         outer = ctk.CTkFrame(self.output_scroll, fg_color="#fafafa",
                              corner_radius=8, border_width=1, border_color="#e5e5e5")
         outer.grid(row=row, column=0, sticky="ew", padx=16, pady=(8, 0))
@@ -290,17 +252,13 @@ class DocDiffApp(ctk.CTk):
 
         # BEFORE row
         ctk.CTkLabel(outer, text="BEFORE",
-                     font=ctk.CTkFont(size=10, weight="bold"),
+                     font=ctk.CTkFont(size=12, weight="bold"),
                      text_color="#92400e", fg_color="transparent",
                      width=60, anchor="center").grid(
-            row=0, column=0, padx=(10, 6), pady=(10, 4))
+            row=0, column=0, padx=(10, 6), pady=0, sticky="n", ipady=6)
 
-        ctk.CTkLabel(outer, text=old_str,
-                     font=ctk.CTkFont(size=12),
-                     text_color="#92400e", anchor="w",
-                     wraplength=680, justify="left",
-                     fg_color="transparent").grid(
-            row=0, column=1, sticky="ew", padx=12, pady=(10, 4))
+        old_widget = self._rich_label(outer, old_str, "#92400e", "#fafafa", bold_tokens=True)
+        old_widget.grid(row=0, column=1, sticky="ew", padx=(4, 12), pady=6)
 
         # divider
         ctk.CTkFrame(outer, height=1, fg_color="#e5e5e5").grid(
@@ -308,17 +266,54 @@ class DocDiffApp(ctk.CTk):
 
         # AFTER row
         ctk.CTkLabel(outer, text="AFTER",
-                     font=ctk.CTkFont(size=10, weight="bold"),
+                     font=ctk.CTkFont(size=12, weight="bold"),
                      text_color="#166534", fg_color="transparent",
                      width=60, anchor="center").grid(
-            row=2, column=0, padx=(10, 6), pady=(4, 10))
+            row=2, column=0, padx=(10, 6), pady=0, sticky="n", ipady=6)
 
-        ctk.CTkLabel(outer, text=new_str,
-                     font=ctk.CTkFont(size=12),
-                     text_color="#166534", anchor="w",
-                     wraplength=680, justify="left",
-                     fg_color="transparent").grid(
-            row=2, column=1, sticky="ew", padx=12, pady=(4, 10))
+        new_widget = self._rich_label(outer, new_str, "#166534", "#fafafa", bold_tokens=True)
+        new_widget.grid(row=2, column=1, sticky="ew", padx=(4, 12), pady=6)
+
+    def _rich_label(self, parent, text: str, fg: str, bg: str, bold_tokens: bool) -> tk.Text:
+        """
+        A read-only tk.Text that auto-shrinks to its content height.
+        bold_tokens=True  → @@BOLD@@word@@/BOLD@@ segments are rendered bold.
+        bold_tokens=False → plain text (for ADDED / REMOVED lines).
+        """
+        base_font = tkfont.Font(family="Segoe UI", size=14)
+        bold_font = tkfont.Font(family="Segoe UI", size=14, weight="bold")
+
+        widget = tk.Text(
+            parent,
+            font=base_font,
+            fg=fg, bg=bg,
+            bd=0, relief="flat",
+            highlightthickness=0,
+            wrap="word",
+            cursor="arrow",
+            height=1,           # starts at 1 line; grows via <Configure>
+            spacing1=0, spacing3=0,
+        )
+        widget.tag_configure("bold", font=bold_font, foreground=fg)
+
+        if bold_tokens:
+            for token in re.split(r'(@@BOLD@@.*?@@/BOLD@@)', text):
+                m = re.match(r'@@BOLD@@(.*?)@@/BOLD@@', token)
+                widget.insert("end", m.group(1) if m else token,
+                              "bold" if m else "")
+        else:
+            widget.insert("end", text)
+
+        widget.configure(state="disabled")
+
+        def _on_resize(event, w=widget):
+            result = w.count("1.0", "end", "displaylines")
+            new_h = max(int(result[0]) if result else 1, 1)
+            if w.cget("height") != new_h:
+                w.configure(height=new_h)
+
+        widget.bind("<Configure>", _on_resize)
+        return widget
 
     def _word_strings(self, word_diff, fallback_old, fallback_new):
         if not word_diff:
@@ -334,8 +329,6 @@ class DocDiffApp(ctk.CTk):
             elif op == "INSERT":
                 new += f"[{w}] "
         return old.strip(), new.strip()
-    
-    
 
 
 if __name__ == "__main__":
